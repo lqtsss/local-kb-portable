@@ -1,0 +1,79 @@
+<Window x:Class="Workbench.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="本地 AI 工作台" Width="1240" Height="820" MinWidth="880" MinHeight="560"
+        Background="#141821" WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI, Segoe UI, sans-serif"
+        SnapsToDevicePixels="True" UseLayoutRounding="True"
+        Icon="app.ico" PreviewKeyDown="OnWindowKeyDown">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 侧栏 -->
+        <Border Grid.Column="0" Background="#161A23" BorderBrush="#232A38" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,18,14,14">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,20">
+                    <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource Accent}">
+                        <TextBlock Text="工" Foreground="#08111A" FontWeight="Bold" FontSize="17"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="本地 AI 工作台" Foreground="{StaticResource Txt}" FontSize="13.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="知识库 · 待办 · 日程" Foreground="{StaticResource Muted}" FontSize="10.5" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Background="#1B2130" CornerRadius="10" Padding="10,8" Margin="0,0,0,10"
+                            BorderBrush="#242C3C" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock x:Name="FootStats" Text="文档 — · 分块 —" Foreground="#A9B3C7" FontSize="11"/>
+                            <TextBlock x:Name="FootSvc" Text="服务：检查中…" Foreground="{StaticResource Muted}" FontSize="10.5"
+                                       Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="v3.0 · 原生桌面版" Foreground="#5D6678" FontSize="10" Margin="2,0,0,2"/>
+                </StackPanel>
+
+                <StackPanel>
+                    <RadioButton Style="{StaticResource WbNav}" GroupName="nav" Tag="overview" Content="概览"
+                                 IsChecked="True" Checked="OnNavChecked" ToolTip="概览（Ctrl+1）"/>
+                    <RadioButton Style="{StaticResource WbNav}" GroupName="nav" Tag="todos" Content="待办 · 日程"
+                                 Checked="OnNavChecked" ToolTip="待办 · 日程（Ctrl+2）"/>
+                    <RadioButton Style="{StaticResource WbNav}" GroupName="nav" Tag="files" Content="文件"
+                                 Checked="OnNavChecked" ToolTip="文件（Ctrl+3）"/>
+                    <RadioButton Style="{StaticResource WbNav}" GroupName="nav" Tag="search" Content="检索台"
+                                 Checked="OnNavChecked" ToolTip="检索台（Ctrl+4）；Ctrl+F / Ctrl+K 直接聚焦搜索框"/>
+                    <RadioButton Style="{StaticResource WbNav}" GroupName="nav" Tag="settings" Content="设置"
+                                 Checked="OnNavChecked" ToolTip="设置（Ctrl+5）"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 主区域 -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Padding="24,16,20,12" BorderBrush="#1F2534" BorderThickness="0,0,0,1">
+                <Grid>
+                    <TextBlock x:Name="PageTitle" Text="概览" Foreground="{StaticResource Txt}" FontSize="19"
+                               FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel x:Name="Lights" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <Button x:Name="RefreshBtn" Style="{StaticResource WbBtnSm}" Content="⟳  刷新" Click="OnRefreshClick" ToolTip="刷新当前页（F5）"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="20,16,20,20">
+                <ContentControl x:Name="PageHost" Focusable="False"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

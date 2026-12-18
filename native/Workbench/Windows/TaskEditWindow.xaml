@@ -1,0 +1,76 @@
+<Window x:Class="Workbench.TaskEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑" Height="470" Width="380"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        MouseLeftButtonDown="OnDrag">
+    <Border Background="#191D27" CornerRadius="14" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="16">
+        <StackPanel>
+            <Grid Margin="0,0,0,10">
+                <TextBlock x:Name="Header" Text="新建" Foreground="{StaticResource Txt}" FontSize="13" FontWeight="SemiBold"/>
+                <Button HorizontalAlignment="Right" Style="{StaticResource IconBtn}" Content="✕" Click="Cancel"/>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <RadioButton x:Name="KindTodo" Content="待办" IsChecked="True" Foreground="{StaticResource Txt}"
+                             FontSize="11" Margin="0,0,14,0" GroupName="kind" Checked="KindChanged"/>
+                <RadioButton x:Name="KindEvent" Content="日程" Foreground="{StaticResource Txt}"
+                             FontSize="11" GroupName="kind" Checked="KindChanged"/>
+            </StackPanel>
+
+            <TextBlock Text="名称" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,0,0,3"/>
+            <TextBox x:Name="TitleBox" Padding="6,5" FontSize="12" Background="#252C3B" Foreground="{StaticResource Txt}"
+                     BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Txt}" Margin="0,0,0,8"/>
+
+            <TextBlock Text="子项（每行一个）" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,0,0,3"/>
+            <TextBox x:Name="SubsBox" Padding="6,5" FontSize="11.5" Height="76" AcceptsReturn="True"
+                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     Background="#252C3B" Foreground="{StaticResource Txt}"
+                     BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Txt}" Margin="0,0,0,8"/>
+
+            <TextBlock x:Name="TimeLabel" Text="截止时间" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,0,0,3"/>
+            <TextBox x:Name="TimeBox" Padding="6,5" FontSize="11.5" Background="#252C3B" Foreground="{StaticResource Txt}"
+                     BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Txt}" Margin="0,0,0,8"
+                     ToolTip="格式：2026-12-13 18:00"/>
+
+            <TextBlock Text="备注" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,0,0,3"/>
+            <TextBox x:Name="NoteBox" Padding="6,5" FontSize="11.5" Background="#252C3B" Foreground="{StaticResource Txt}"
+                     BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Txt}" Margin="0,0,0,12"/>
+
+            <TextBlock Text="相关文件" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,0,0,3"/>
+            <Border Background="#252C3B" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                    CornerRadius="6" Padding="6,4" Margin="0,0,0,12">
+                <StackPanel>
+                    <ItemsControl x:Name="FileList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{StaticResource Txt}"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                               ToolTip="{Binding Path}"/>
+                                    <Button Grid.Column="1" Style="{StaticResource IconBtn}" Content="✕"
+                                            FontSize="9" Padding="5,1" Tag="{Binding}" Click="RemoveFile"
+                                            ToolTip="移除"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="FileEmpty" Text="还没有文件" FontSize="10" Foreground="{StaticResource Muted}"
+                               Margin="0,2,0,4"/>
+                    <Button Style="{StaticResource IconBtn}" Content="＋ 添加文件…" Click="AddFile"
+                            HorizontalAlignment="Left" Padding="8,3" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource IconBtn}" Content="取消" Click="Cancel" Margin="0,0,6,0"/>
+                <Button Style="{StaticResource PrimaryBtn}" Content="保存" Width="110" Click="Save"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

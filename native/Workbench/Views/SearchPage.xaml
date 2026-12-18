@@ -1,0 +1,131 @@
+<local:PageBase xmlns:local="clr-namespace:Workbench" xmlns:ui="clr-namespace:Workbench.Ui"
+             x:Class="Workbench.Views.SearchPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 搜索栏 -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ui:PlaceholderTextBox x:Name="QueryInput" Grid.Column="0" Style="{StaticResource WbInputPh}" Height="38"
+                                   FontSize="13" Placeholder="输入关键词，回车检索；Ctrl+Enter 生成回答…（Ctrl+F 随时跳到这里）"
+                                   KeyDown="QueryKeyDown" ToolTip="比如：图纸里的尺寸要求"/>
+            <ComboBox x:Name="ScopeCombo" Grid.Column="1" Style="{StaticResource WbCombo}" Width="190" Height="36"
+                      Margin="10,0,0,0" ToolTip="限定来源文件夹"/>
+            <ComboBox x:Name="TopCombo" Grid.Column="2" Style="{StaticResource WbCombo}" Width="84" Height="36"
+                      Margin="8,0,0,0" ToolTip="返回条数">
+                <ComboBoxItem Content="5 条" IsSelected="True"/>
+                <ComboBoxItem Content="8 条"/>
+                <ComboBoxItem Content="12 条"/>
+                <ComboBoxItem Content="20 条"/>
+            </ComboBox>
+            <Button x:Name="SearchBtn" Grid.Column="3" Style="{StaticResource WbBtnPrimary}" Content="检索" Height="36"
+                    Margin="8,0,0,0" Click="OnSearchClick" Padding="18,0" ToolTip="回车检索"/>
+            <Button x:Name="AskBtn" Grid.Column="4" Style="{StaticResource WbBtn}" Content="生成回答" Height="36"
+                    Margin="8,0,0,0" Click="OnAskClick" Padding="14,0" ToolTip="检索并把片段交给问答模型生成回答（Ctrl+Enter）"/>
+        </Grid>
+
+        <!-- 最近检索（会话内记忆，点击即可重查） -->
+        <StackPanel x:Name="HistoryPanel" Grid.Row="1" Orientation="Horizontal" Margin="2,0,0,10" Visibility="Collapsed">
+            <TextBlock Text="最近检索" Foreground="{StaticResource Muted}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ItemsControl x:Name="HistoryList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource WbBtnSm}" Content="{Binding}" Tag="{Binding}" Click="OnHistoryClick"
+                                Margin="0,0,6,2" Padding="9,3" FontSize="11" ToolTip="点击重新检索"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <!-- 回答 -->
+        <Border x:Name="AnsCard" Grid.Row="2" Style="{StaticResource WbCard}" Padding="14,12" Margin="0,0,0,12"
+                Visibility="Collapsed" Background="#1D2738" BorderBrush="#2E3E5A">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="回答" Foreground="{StaticResource Brand}" FontSize="12.5" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="AnsMeta" Foreground="{StaticResource Muted}" FontSize="11" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBox x:Name="AnsText" Style="{StaticResource WbInputMulti}" IsReadOnly="True" Background="Transparent"
+                         BorderThickness="0" Padding="0" FontSize="13" MaxHeight="300" Foreground="#E9EEF8"/>
+            </StackPanel>
+        </Border>
+
+        <!-- 命中结果 -->
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="HitsTitle" Text="检索结果" Foreground="{StaticResource Txt}" FontSize="13.5" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="CopyToast" Text="已复制到剪贴板 ✓" Foreground="#86E0A0" FontSize="11"
+                               Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                </StackPanel>
+                <TextBlock x:Name="HitsMeta" Foreground="{StaticResource Muted}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+            <Grid Grid.Row="1">
+                <ScrollViewer x:Name="HitsScroll" Style="{StaticResource ThinScroll}" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                    <ItemsControl x:Name="HitsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource WbHit}">
+                                    <StackPanel>
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Doc}" Foreground="{StaticResource Brand}" FontSize="12.5" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" MaxWidth="480"/>
+                                                <TextBlock Text="{Binding ChunkText}" Foreground="{StaticResource Muted}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Border Background="#232C3D" CornerRadius="7" Padding="6,2" Margin="0,0,6,0"
+                                                        Visibility="{Binding HasFolder, Converter={StaticResource V}}">
+                                                    <TextBlock Text="{Binding Folder}" Foreground="#A9B3C7" FontSize="10.5"/>
+                                                </Border>
+                                                <TextBlock Text="{Binding ScoreText}" Foreground="#7FE0FF" FontSize="11" VerticalAlignment="Center"/>
+                                                <Button Style="{StaticResource IconBtn}" Content="复制" FontSize="10.5" Padding="7,2"
+                                                        Margin="6,0,0,0" Tag="{Binding}" Click="OnCopyHit" ToolTip="把这段正文复制到剪贴板"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <ui:HighlightText FullText="{Binding Content}" Keyword="{Binding Query}" Foreground="#C7CFDD"
+                                                          FontSize="12" TextWrapping="Wrap" LineHeight="19" Margin="0,7,0,0"
+                                                          MaxHeight="170" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- 空状态：未检索 / 未输入关键词 / 无结果 -->
+                <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,30">
+                    <TextBlock x:Name="EmptyIcon" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="30"
+                               Foreground="#4CC9F0" HorizontalAlignment="Center" Opacity="0.9"/>
+                    <TextBlock x:Name="EmptyTitle" Text="输入关键词开始检索" Foreground="{StaticResource Txt}" FontSize="14"
+                               FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="EmptyHint" Foreground="{StaticResource Muted}" FontSize="11.5" TextAlignment="Center"
+                               LineHeight="20" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</local:PageBase>

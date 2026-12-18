@@ -1,0 +1,254 @@
+<local:PageBase xmlns:local="clr-namespace:Workbench" x:Class="Workbench.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Microsoft YaHei UI, Segoe UI">
+    <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+
+            <!-- 内置向量环境 -->
+            <Border Style="{StaticResource WbCard}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="内置向量环境" Foreground="{StaticResource Txt}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBlock Text="ONNX Runtime 和 bge-small-zh-v1.5 模型已经内嵌在程序里：解压双击即用，不需要安装 Python、Ollama 或 .NET，也不会联网下载任何东西。"
+                               Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,12"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="运行环境" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="EnvState" Grid.Row="0" Grid.Column="1" Text="检查中…" Foreground="{StaticResource Txt}" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="向量模型" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="EmbedState" Grid.Row="1" Grid.Column="1" Text="—" Foreground="{StaticResource Txt}" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="问答模型" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="ChatState" Grid.Row="2" Grid.Column="1" Text="—" Foreground="{StaticResource Txt}" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="索引状态" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="IndexState" Grid.Row="3" Grid.Column="1" Text="—" Foreground="#7FE0FF" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="数据目录" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="DataText" Grid.Row="4" Grid.Column="1" Text="—" Foreground="#C7CFDD" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="知识库数据库" Foreground="{StaticResource Muted}" FontSize="12"/>
+                        <TextBlock x:Name="DbText" Grid.Row="5" Grid.Column="1" Text="—" Foreground="#C7CFDD" FontSize="12" TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button x:Name="RebuildBtn" Style="{StaticResource WbBtnPrimary}" Content="重建向量索引" Click="OnRebuildClick" Padding="14,0" Height="32"/>
+                        <Button Style="{StaticResource WbBtnSm}" Content="打开数据目录" Click="OpenDataDir" Margin="10,0,0,0"/>
+                        <Button Style="{StaticResource WbBtnSm}" Content="打开模型目录" Click="OpenModelsDir" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <ProgressBar x:Name="RebuildBar" Visibility="Collapsed" Height="6" Margin="0,12,0,0"
+                                 Background="#1B2130" Foreground="#4CC9F0" BorderThickness="0" Minimum="0" Maximum="1" Value="0"/>
+                    <TextBlock x:Name="RebuildText" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,7,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 模型选择 -->
+            <Border x:Name="ModelCard" Style="{StaticResource WbCard}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="模型选择（用户自选）" Foreground="{StaticResource Txt}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <TextBlock Text="向量模型决定检索效果；切换后若维度不同需重建索引（重建前会自动降级为 BM25 关键词检索，不会空结果）。问答模型只影响「生成回答」，不选时只返回检索片段。"
+                               Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,12"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="84"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="向量模型" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                        <ComboBox x:Name="EmbedCombo" Grid.Row="0" Grid.Column="1" Style="{StaticResource WbCombo}" Height="34" Margin="0,0,0,10"
+                                  SelectionChanged="OnEmbedComboChanged"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="问答模型" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="ChatCombo" Grid.Row="1" Grid.Column="1" Style="{StaticResource WbCombo}" Height="34"
+                                  SelectionChanged="OnChatComboChanged"/>
+                    </Grid>
+
+                    <TextBlock x:Name="ModelHint" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,9,0,0" TextWrapping="Wrap" LineHeight="17"/>
+
+                    <!-- 编辑当前向量/问答来源 -->
+                    <Border x:Name="EditPanel" Style="{StaticResource WbCardSub}" Margin="0,12,0,0" Padding="12,10" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock x:Name="EditTitle" Text="编辑当前模型" Foreground="{StaticResource Txt}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <StackPanel x:Name="BaseRow" Margin="0,0,0,8">
+                                <TextBlock Text="接口地址 Base URL（OpenAI 兼容示例：https://api.deepseek.com/v1）" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,4"/>
+                                <TextBox x:Name="BaseInput" Style="{StaticResource WbInput}" Height="32"/>
+                            </StackPanel>
+                            <StackPanel x:Name="KeyRow" Margin="0,0,0,8">
+                                <TextBlock Text="API Key（只保存在本机 data\models.json，不上传）" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,4"/>
+                                <TextBox x:Name="KeyInput" Style="{StaticResource WbInput}" Height="32"/>
+                            </StackPanel>
+                            <StackPanel x:Name="ModelRow">
+                                <TextBlock Text="模型名（如 text-embedding-v3 / bge-m3 / qwen3:4b）" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,4"/>
+                                <TextBox x:Name="ModelInput" Style="{StaticResource WbInput}" Height="32"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button x:Name="ApplyBtn" Style="{StaticResource WbBtnPrimary}" Content="保存并应用" Click="OnApplyClick" Padding="16,0" Height="32"/>
+                        <Button x:Name="TestBtn" Style="{StaticResource WbBtn}" Content="测试当前向量模型" Click="OnTestClick" Margin="8,0,0,0" Height="32"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ModelStatus" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- OCR 识别 -->
+            <Border x:Name="OcrCard" Style="{StaticResource WbCard}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="OCR 识别（图片 / 扫描型 PDF）" Foreground="{StaticResource Txt}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <TextBlock Text="导入文件时勾选「OCR 识别」使用的后端（与「AI 图片识别」互斥）。本地轻量用 Windows 自带的 OCR（离线、零下载）；高精度可接 OpenAI 兼容的 OCR 模型接口（填 Base URL、Key、模型名，如 qwen-vl-ocr / PaddleOCR-VL / GOT-OCR）。改完记得点「保存 OCR 设置」，可先「测试 OCR 后端」。"
+                               Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,12"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="OCR 后端" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="OcrModeCombo" Grid.Column="1" Style="{StaticResource WbCombo}" Height="34" Margin="0,0,0,8"
+                                  SelectionChanged="OnOcrModeChanged">
+                            <ComboBoxItem Content="本地轻量 · Windows OCR（离线，零下载）"/>
+                            <ComboBoxItem Content="高精度 API · OpenAI 兼容 OCR 接口"/>
+                        </ComboBox>
+                    </Grid>
+                    <Border x:Name="OcrApiPanel" Style="{StaticResource WbCardSub}" Padding="12,10" Margin="0,4,0,0">
+                        <StackPanel>
+                            <TextBlock Text="接口预设（可选，选中后自动填入 Base URL）" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="OcrPresetCombo" Style="{StaticResource WbCombo}" Height="32" Margin="0,0,0,10"
+                                      SelectionChanged="OnOcrPresetChanged">
+                                <ComboBoxItem Content="自定义 / 其他 OpenAI 兼容接口"/>
+                                <ComboBoxItem Content="阿里云百炼 DashScope（兼容模式，如 qwen-vl-ocr）"/>
+                                <ComboBoxItem Content="硅基流动 SiliconFlow（如 PaddleOCR-VL / 其他视觉模型）"/>
+                                <ComboBoxItem Content="智谱 BigModel（如 glm-4v / GLM-OCR）"/>
+                                <ComboBoxItem Content="本机 / 内网自建网关（OpenAI 兼容）"/>
+                            </ComboBox>
+                            <TextBlock Text="接口地址 Base URL（OpenAI 兼容示例：https://dashscope.aliyuncs.com/compatible-mode/v1）" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,4"/>
+                            <TextBox x:Name="OcrBaseInput" Style="{StaticResource WbInput}" Height="32" Margin="0,0,0,8"/>
+                            <TextBlock Text="API Key（只保存在本机 data\models.json，不上传）" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,4"/>
+                            <TextBox x:Name="OcrKeyInput" Style="{StaticResource WbInput}" Height="32" Margin="0,0,0,8"/>
+                            <TextBlock Text="模型名（如 qwen-vl-ocr / PaddleOCR-VL / GOT-OCR / glm-4v）" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,4"/>
+                            <TextBox x:Name="OcrModelInput" Style="{StaticResource WbInput}" Height="32"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button x:Name="OcrSaveBtn" Style="{StaticResource WbBtnPrimary}" Content="保存 OCR 设置" Click="OnOcrSaveClick" Padding="16,0" Height="32"/>
+                        <Button x:Name="OcrTestBtn" Style="{StaticResource WbBtn}" Content="测试 OCR 后端" Click="OnOcrTestClick" Margin="8,0,0,0" Height="32"
+                                ToolTip="按当前选择的 OCR 后端（保存前也可测试当前填写内容）生成一张测试图并识别文字"/>
+                    </StackPanel>
+                    <TextBlock x:Name="OcrStatus" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                    <!-- AI 图片识别 -->
+                    <Border Style="{StaticResource WbCardSub}" Padding="12,10" Margin="0,12,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="AI 图片识别（多模态问答模型）" Foreground="{StaticResource Txt}" FontSize="12.5" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="AiVisionHint" Text="" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" LineHeight="17"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource WbBtnSm}" Content="配置问答模型" Click="OnGotoChatModel" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 悬浮窗 -->
+            <Border Style="{StaticResource WbCard}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="桌面悬浮窗" Foreground="{StaticResource Txt}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="StickyToggle" Style="{StaticResource SwitchBox}" VerticalAlignment="Center"
+                                  Margin="0,0,14,0" Click="OnStickyToggleClick"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="待办 · 日程 悬浮便签" Foreground="{StaticResource Txt}" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="就是原来那个贴在桌面上的小软件：无边框、可拖、贴边自动收成细条、透明度可调；关掉后主窗口里的「待办 · 日程」页照样能用，两边共用同一份 data\todos.json。"
+                                       Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="18"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="StickyHint" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 系统集成：托盘 · 开机自启 · 桌面快捷方式 -->
+            <Border Style="{StaticResource WbCard}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="系统集成" Foreground="{StaticResource Txt}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <TextBlock Text="程序运行后常驻右下角系统托盘：左键点托盘图标打开主窗口，右键可切换待办悬浮窗、开机自启、桌面快捷方式或退出工作台。"
+                               Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,12"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="AutoStartToggle" Style="{StaticResource SwitchBox}" VerticalAlignment="Top"
+                                  Margin="0,2,14,0" Click="OnAutoStartToggleClick"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="开机自启" Foreground="{StaticResource Txt}" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="登录 Windows 后自动启动工作台并直接收进系统托盘，知识库监控与本地接口在后台就绪。写入当前用户的启动项（HKCU\...\Run），不需要管理员权限。"
+                                       Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="18"/>
+                            <TextBlock x:Name="AutoStartHint" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="TrayCloseToggle" Style="{StaticResource SwitchBox}" VerticalAlignment="Top"
+                                  Margin="0,2,14,0" Click="OnTrayCloseToggleClick"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="关闭窗口时收进托盘" Foreground="{StaticResource Txt}" FontWeight="SemiBold" FontSize="13"/>
+                            <TextBlock Text="开启后点主窗口右上角 ✕ 只是收进托盘继续在后台运行（待办悬浮窗、本地接口、知识库监控不中断）；要真正退出请右键托盘图标 →「退出工作台」。"
+                                       Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="18"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Style="{StaticResource WbCardSub}" Padding="12,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <TextBlock Text="桌面快捷方式" Foreground="{StaticResource Txt}" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock x:Name="ShortcutState" Text="—" Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button x:Name="ShortcutBtn" Grid.Column="1" Style="{StaticResource WbBtnSm}" Content="创建桌面快捷方式"
+                                    Click="OnCreateShortcutClick" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="SystemHint" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 关于 -->
+            <Border Style="{StaticResource WbCard}">
+                <StackPanel>
+                    <TextBlock Text="关于" Foreground="{StaticResource Txt}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBlock Text="本地 AI 工作台 v3.0 · 原生桌面版（WPF / .NET 8）"
+                               Foreground="#C7CFDD" FontSize="12.5"/>
+                    <TextBlock Text="界面全部是 Windows 原生控件，知识库解析、切块、BM25、ONNX 向量检索与问答全部在进程内完成。数据落在 data\（待办 todos.json、知识库 kb.sqlite、模型配置 models.json），整个目录拷走即备份。"
+                               Foreground="{StaticResource Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="18"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</local:PageBase>

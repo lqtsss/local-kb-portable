@@ -1,0 +1,44 @@
+# ── 构建产物 ──
+**/bin/
+**/obj/
+out/
+out-sc/
+release/
+*.user
+*.suo
+*.pdb
+
+# ── 运行数据与个人数据（切勿提交） ──
+data/
+backup/
+index/
+logs/
+.workbuddy/
+*.log
+*.pid
+api.json
+inbox.json
+inbox.result.json
+
+# ── 外部大模型由用户自备，不入库；仅保留内嵌用的 bge-small-zh-v1.5 ──
+models/*
+!models/bge-small-zh-v1.5/
+
+# ── 发布产物（走 GitHub Releases，不入库） ──
+dist/
+dist-*/
+*.zip
+*.7z
+
+# ── 测试 / 临时目录 ──
+_uitest*/
+_reltest*/
+_kbtest*/
+_apitest*/
+_tmp/
+
+# ── 系统 ──
+.vs/
+.idea/
+Thumbs.db
+.DS_Store
