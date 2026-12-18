@@ -10,6 +10,11 @@
 
 > **当前配置示例**：`data\models.json` 的向量模型可切到 **Qwen3-Embedding-0.6B（ONNX fp32，1024 维）**，模型自备放在 `models\qwen3-embedding-0.6b\`（约 2.4 GB，不内嵌 exe），不再需要启动 Ollama；内置 bge-small-zh-v1.5 仍保留为可一键切回的离线备选（切换需重建索引）。
 
+## 下载（GitHub Releases）
+
+- 主程序：[最新 Release](https://github.com/lqtsss/local-kb-portable/releases/latest) → `local-kb-portable.exe`（自包含单文件，约 99 MB，下载后双击即用；程序内显示名为「本地 AI 工作台」）
+- 外部 Agent 适配器：同页 `workbench-mcp.exe`（约 11.5 MB，可选）
+
 ---
 
 ## 快速开始
